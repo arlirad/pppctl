@@ -53,7 +53,7 @@ jobs:
             -DCMAKE_EXE_LINKER_FLAGS=-fuse-ld=lld
 
       - name: Build the libc sysroot
-        run: cmake --build build --parallel 4 --target astia_cross_libc
+        run: ctest --test-dir build -R astia_libc_cross --output-on-failure
 
       - name: Build pppctl
         run: |
