@@ -35,7 +35,7 @@ if [ -z "$builtins" ] && [ "$arch" = aarch64 ]; then
     builtins=$(aarch64-linux-gnu-gcc -print-libgcc-file-name)
 fi
 
-includes="-nostdinc -isystem $resource_dir/include -isystem $sysroot/lib/include -isystem $sysroot/include"
+includes="-nostdinc -isystem $resource_dir/include -isystem $root/include -isystem $sysroot/lib/include -isystem $sysroot/include"
 if [ -n "$extra_include" ]; then
     includes="$includes -isystem $extra_include"
 fi
