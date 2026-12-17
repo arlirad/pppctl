@@ -52,9 +52,9 @@ $clang $link_flags --target="$target" -ffreestanding -fno-builtin \
     -fno-stack-protector -fno-asynchronous-unwind-tables $arch_flags \
     $includes -nostdlib -nostartfiles -nodefaultlibs \
     -Wl,-Bdynamic -Wl,-pie -Wl,-e,_start -Wl,--dynamic-linker=/lib/ld.astia.so \
-    -Wl,-rpath-link,"$sysroot/lib" \
+    -Wl,-rpath-link,"$sysroot/lib" -Wl,--allow-shlib-undefined \
     -o "$out/bin/pppctl" \
     "$crt0" "$out/obj/pppctl.o" "$sysroot/lib/libastiautils.so" \
-    "$sysroot/lib/libastia_libc.a" "$builtins"
+    "$sysroot/lib/libc.so" "$builtins"
 
 echo "built pppctl: $out/bin"
