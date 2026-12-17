@@ -31,16 +31,14 @@ static int parse_address(const char* text, uint32_t* out) {
     char     tail     = 0;
 
     if (sscanf(text, "%u.%u.%u.%u%c", &parts[0], &parts[1], &parts[2], &parts[3],
-               &tail) != 4) {
+               &tail) != 4)
         return -1;
-    }
 
     unsigned char bytes[4];
 
     for (int index = 0; index < 4; ++index) {
-        if (parts[index] > 255) {
+        if (parts[index] > 255)
             return -1;
-        }
 
         bytes[index] = (unsigned char) parts[index];
     }
@@ -60,10 +58,8 @@ static void print_address(uint32_t value) {
 
 static int open_socket(void) {
     int fd = socket(AF_NETLINK, SOCK_DGRAM, 0);
-
-    if (fd < 0) {
+    if (fd < 0)
         return -1;
-    }
 
     struct astia_sockaddr_nl address;
 
@@ -98,9 +94,8 @@ static int send_message(int fd, uint16_t type, const void* body, uint32_t length
     header->seq    = seq;
     header->pid    = 0;
 
-    if (length != 0) {
+    if (length != 0)
         memcpy(buffer + sizeof *header, body, length);
-    }
 
     struct astia_sockaddr_nl address;
 
@@ -109,9 +104,8 @@ static int send_message(int fd, uint16_t type, const void* body, uint32_t length
     address.nl_family = AF_NETLINK;
 
     if (sendto(fd, buffer, header->length, 0, (struct sockaddr*) &address,
-               sizeof address) < 0) {
+               sizeof address) < 0)
         return -1;
-    }
 
     return 0;
 }
@@ -121,9 +115,8 @@ static long receive_message(int fd, unsigned char* buffer, unsigned long capacit
 }
 
 static int send_request(int fd, uint16_t type, const void* body, uint32_t length) {
-    if (send_message(fd, type, body, length, 1) < 0) {
+    if (send_message(fd, type, body, length, 1) < 0)
         return -1;
-    }
 
     unsigned char reply[256];
 
@@ -154,9 +147,8 @@ static int send_request(int fd, uint16_t type, const void* body, uint32_t length
 }
 
 static int dump_status(int fd, const char* ifname) {
-    if (send_message(fd, ASTIA_NL_PPP_GET, 0, 0, 1) < 0) {
+    if (send_message(fd, ASTIA_NL_PPP_GET, 0, 0, 1) < 0)
         return -1;
-    }
 
     int rows = 0;
 
@@ -173,9 +165,8 @@ static int dump_status(int fd, const char* ifname) {
 
         const astia_nlmsghdr* header = (const astia_nlmsghdr*) reply;
 
-        if (header->type == ASTIA_NLMSG_DONE) {
+        if (header->type == ASTIA_NLMSG_DONE)
             break;
-        }
 
         if (header->type == ASTIA_NLMSG_ERROR) {
             astia_nlmsgerr error;
@@ -193,15 +184,13 @@ static int dump_status(int fd, const char* ifname) {
 
         astia_ppp_status row;
 
-        if (received < (long) (sizeof *header + sizeof row)) {
+        if (received < (long) (sizeof *header + sizeof row))
             continue;
-        }
 
         memcpy(&row, reply + sizeof *header, sizeof row);
 
-        if (ifname != 0 && ifname[0] != '\0' && strcmp(ifname, row.ifname) != 0) {
+        if (ifname != 0 && ifname[0] != '\0' && strcmp(ifname, row.ifname) != 0)
             continue;
-        }
 
         ++rows;
 
@@ -234,9 +223,8 @@ static int dump_status(int fd, const char* ifname) {
         printf("\n");
     }
 
-    if (rows == 0) {
+    if (rows == 0)
         printf("no ppp interface%s\n", ifname != 0 ? "" : "s");
-    }
 
     return 0;
 }
@@ -247,7 +235,6 @@ static int command_up(int fd, cu_args* args) {
     memset(&request, 0, sizeof request);
 
     const char* tty = cu_args_next(args);
-
     if (tty == 0)
         return cu_usage("pppctl", "up TTY [local=ADDR] [peer=ADDR] [default] [passive]");
 
@@ -297,7 +284,6 @@ static int command_down(int fd, cu_args* args) {
     memset(&request, 0, sizeof request);
 
     const char* ifname = cu_args_next(args);
-
     if (ifname != 0)
         snprintf(request.ifname, sizeof request.ifname, "%s", ifname);
 
@@ -316,7 +302,6 @@ int main(int argc, char** argv) {
     cu_args_init(&args, argc, argv);
 
     const char* command = cu_args_next(&args);
-
     if (command == 0)
         return cu_usage("pppctl", synopsis);
 
@@ -327,7 +312,6 @@ int main(int argc, char** argv) {
         return cu_version("pppctl", "Astia network utilities", "0.1");
 
     const int fd = open_socket();
-
     if (fd < 0) {
         perror("pppctl: socket");
 
@@ -336,14 +320,18 @@ int main(int argc, char** argv) {
 
     int result;
 
-    if (strcmp(command, "up") == 0)
+    if (strcmp(command, "up") == 0) {
         result = command_up(fd, &args);
-    else if (strcmp(command, "down") == 0)
+    }
+    else if (strcmp(command, "down") == 0) {
         result = command_down(fd, &args);
-    else if (strcmp(command, "status") == 0)
+    }
+    else if (strcmp(command, "status") == 0) {
         result = dump_status(fd, cu_args_next(&args)) == 0 ? 0 : 1;
+    }
     else {
         cu_try_help("pppctl");
+
         result = cu_usage("pppctl", synopsis);
     }
 
