@@ -42,14 +42,18 @@ fi
 
 mkdir -p "$out/obj" "$out/bin"
 
-$clang --target="$target" -ffreestanding -fno-builtin -fno-pic -fno-pie \
+$clang --target="$target" -ffreestanding -fno-builtin -fPIE \
     -fno-stack-protector -fno-asynchronous-unwind-tables $arch_flags \
     $includes -I"$root/src" -c "$root/src/pppctl.c" -o "$out/obj/pppctl.o"
 
-$clang $link_flags --target="$target" -ffreestanding -fno-builtin -fno-pic -fno-pie \
+# libastiautils is a shared library, so the tool is a dynamic executable:
+# it runs against the image's libc.so and ld.astia.so.
+$clang $link_flags --target="$target" -ffreestanding -fno-builtin \
     -fno-stack-protector -fno-asynchronous-unwind-tables $arch_flags \
-    $includes -nostdlib -nostartfiles -nodefaultlibs -static -Wl,-no-pie -Wl,-e,_start \
-    $base_flag -o "$out/bin/pppctl" \
-    "$crt0" "$out/obj/pppctl.o" "$sysroot/lib/libastia_libc.a" "$builtins"
+    $includes -nostdlib -nostartfiles -nodefaultlibs \
+    -Wl,-Bdynamic -Wl,-pie -Wl,-e,_start -Wl,--dynamic-linker=/lib/ld.astia.so \
+    -o "$out/bin/pppctl" \
+    "$crt0" "$out/obj/pppctl.o" "$sysroot/lib/libastiautils.so" \
+    "$sysroot/lib/libastia_libc.a" "$builtins"
 
 echo "built pppctl: $out/bin"
