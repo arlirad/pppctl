@@ -40,6 +40,12 @@ if [ -n "$extra_include" ]; then
     includes="$includes -isystem $extra_include"
 fi
 
+astiautils_lib=$(ls "$sysroot"/lib/libastiautils.so* 2>/dev/null | head -n 1 || true)
+if [ -z "$astiautils_lib" ]; then
+    echo "pppctl: libastiautils missing from the sysroot" >&2
+    exit 1
+fi
+
 mkdir -p "$out/obj" "$out/bin"
 
 $clang --target="$target" -ffreestanding -fno-builtin -fPIE \
@@ -54,7 +60,7 @@ $clang $link_flags --target="$target" -ffreestanding -fno-builtin \
     -Wl,-Bdynamic -Wl,-pie -Wl,-e,_start -Wl,--dynamic-linker=/lib/ld.astia.so \
     -Wl,-rpath-link,"$sysroot/lib" -Wl,--allow-shlib-undefined \
     -o "$out/bin/pppctl" \
-    "$crt0" "$out/obj/pppctl.o" "$sysroot/lib/libastiautils.so" \
+    "$crt0" "$out/obj/pppctl.o" "$astiautils_lib" \
     "$sysroot/lib/libc.so" "$builtins"
 
 echo "built pppctl: $out/bin"
